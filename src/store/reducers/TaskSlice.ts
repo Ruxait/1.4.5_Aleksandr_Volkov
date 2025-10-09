@@ -1,6 +1,6 @@
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
 import { taskList, Task } from "../../serverData/taskList";
-import { Prioroty, Status } from '../../serverData/types';
+import { Priority, Status } from '../../serverData/types';
 
 interface TaskState {
     tasks: Task[],
@@ -18,7 +18,7 @@ export const taskSlice = createSlice({
     name: 'task',
     initialState,
     reducers: {
-        addTask(state, action: PayloadAction<{ title: string; priority: Prioroty }>) {
+        addTask(state, action: PayloadAction<{ title: string; priority: Priority }>) {
           const newTask: Task = {
             id: Date.now().toString(),
             title: action.payload.title,

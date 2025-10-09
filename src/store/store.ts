@@ -1,8 +1,10 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import taskReducer from './reducers/TaskSlice'
+import uiReducer from './reducers/UISlice'
 
 const rootReducer = combineReducers({
-    taskReducer
+    taskReducer,
+    uiReducer
 })
 
 export const setupStore = () => {

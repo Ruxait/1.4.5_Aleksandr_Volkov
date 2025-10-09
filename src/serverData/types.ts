@@ -1,4 +1,4 @@
-export enum Prioroty {
+export enum Priority {
   LOW = 'low', // Низкий
   MEDIUM = 'medium', // Средний
   HIGH = 'high', // Высокий

@@ -4,7 +4,7 @@ import { Button } from '../../ui/Button/Button';
 import { Input } from '../../ui/Input/Input';
 import { Modal } from '../../ui/Modal/Modal';
 import { useState, useEffect } from 'react';
-import { Prioroty } from '../../serverData/types';
+import { Priority } from '../../serverData/types';
 import { PRIORITY_LABELS } from '../../serverData/taskList';
 import { TaskPayload } from '../../Modules/TodoList/TodoList';
 import styles from './style.module.scss';
@@ -12,7 +12,7 @@ import styles from './style.module.scss';
 type AddEditTaskModalProps = {
   onClose: () => void;
   onSave: ({ title, priority }: TaskPayload) => void;
-  initialData?: { title: string; priority: Prioroty };
+  initialData?: { title: string; priority: Priority };
   isEditMode?: boolean;
 };
 
@@ -23,7 +23,7 @@ export const AddEditTaskModal = ({
   isEditMode = false,
 }: AddEditTaskModalProps) => {
   const [title, setTitle] = useState('');
-  const [priority, setPriority] = useState<Prioroty>(Prioroty.MEDIUM);
+  const [priority, setPriority] = useState<Priority>(Priority.MEDIUM);
 
   useEffect(() => {
     if (initialData) {
@@ -31,7 +31,7 @@ export const AddEditTaskModal = ({
       setPriority(initialData.priority);
     } else {
       setTitle('');
-      setPriority(Prioroty.MEDIUM);
+      setPriority(Priority.MEDIUM);
     }
   }, [initialData]);
 
@@ -39,7 +39,7 @@ export const AddEditTaskModal = ({
     if (!title.trim()) return;
     onSave({ title, priority });
     setTitle('');
-    setPriority(Prioroty.MEDIUM);
+    setPriority(Priority.MEDIUM);
   };
 
   return (
@@ -62,7 +62,7 @@ export const AddEditTaskModal = ({
           <div className={styles['modal-priority']}>
             <span>Приортитет</span>
             <ul className={styles['priority-buttons']}>
-              {Object.values(Prioroty).map((p) => (
+              {Object.values(Priority).map((p) => (
                 <li
                   key={p}
                   className={classNames(styles[p], {

@@ -4,28 +4,24 @@ import { AddEditTaskModal } from '../../Components/AddEditTaskModal/AddEditTaskM
 import { Button } from '../../ui/Button/Button';
 import { DeleteModal } from '../../Components/DeleteModal/DeleteModal';
 import { TaskCard } from '../../Components/TaskCard/TaskCard';
-import { useState } from 'react';
-import { Prioroty } from '../../serverData/types';
+import { Priority } from '../../serverData/types';
 import { taskSlice } from '../../store/reducers/TaskSlice';
+import { uiSlice } from '../../store/reducers/UISlice';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 
 export type TaskPayload = {
   title: string;
-  priority: Prioroty;
+  priority: Priority;
 };
+
 
 export const TodoList = () => {
   const {tasks, taskToEdit, taskToDelete} = useAppSelector(state => state.taskReducer)
-  const {addTask,
-    editTask,
-    deleteTask,
-    setTaskToEdit,
-    setTaskToDelete,} = taskSlice.actions
-    const dispatch = useAppDispatch()
-
-  const [showAddEditModal, setShowAddEditModal] = useState(false);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-
+  const {addTask, editTask, deleteTask, setTaskToEdit, setTaskToDelete,} = taskSlice.actions
+  const {showAddEditModal, showDeleteModal} = useAppSelector(state => state.uiReducer)
+  const {setShowAddEditModal, setShowDeleteModal} = uiSlice.actions
+  
+  const dispatch = useAppDispatch()
 
   const handleSaveTask = ({ title, priority }: TaskPayload) => {
     if (taskToEdit) {
@@ -45,15 +41,14 @@ export const TodoList = () => {
         })
       )
     }
-
-    setShowAddEditModal(false);
+    dispatch(setShowAddEditModal(false));
   };
 
   const handleConfirmDelete = () => {
     if (!taskToDelete) return;
     dispatch(deleteTask(taskToDelete.id))
     dispatch(setTaskToDelete(null))
-    setShowDeleteModal(false);
+    dispatch(setShowDeleteModal(false));
   };
 
   return (
@@ -65,8 +60,8 @@ export const TodoList = () => {
             title="Добавить задачу"
             icon={<Add/> }
             onClick={() => {
-              setTaskToEdit(null);
-              setShowAddEditModal(true);
+              dispatch(setTaskToEdit(null));
+              dispatch(setShowAddEditModal(true));
             }}
           />
         </div>
@@ -77,11 +72,11 @@ export const TodoList = () => {
               task={task}
               onDelete={() => {
                 dispatch(setTaskToDelete(task));
-                setShowDeleteModal(true);
+                dispatch(setShowDeleteModal(true));
               }}
               onEdit={() => {
                 dispatch(setTaskToEdit(task));
-                setShowAddEditModal(true);
+                dispatch(setShowAddEditModal(true));
               }}
             />
           ))}
@@ -89,7 +84,7 @@ export const TodoList = () => {
       </div>
       {showAddEditModal && (
         <AddEditTaskModal
-          onClose={() => setShowAddEditModal(false)}
+          onClose={() => dispatch(setShowAddEditModal(false))}
           onSave={handleSaveTask}
           initialData={taskToEdit || undefined}
           isEditMode={!!taskToEdit}
@@ -99,7 +94,7 @@ export const TodoList = () => {
       {showDeleteModal && (
         <DeleteModal
           onConfirm={handleConfirmDelete}
-          onCancel={() => setShowDeleteModal(false)}
+          onCancel={() => dispatch(setShowDeleteModal(false))}
         />
       )}
     </>
