@@ -4,9 +4,10 @@ import { AddEditTaskModal } from '../../Components/AddEditTaskModal/AddEditTaskM
 import { Button } from '../../ui/Button/Button';
 import { DeleteModal } from '../../Components/DeleteModal/DeleteModal';
 import { TaskCard } from '../../Components/TaskCard/TaskCard';
-import { taskList, Task } from '../../serverData/taskList';
 import { useState } from 'react';
-import { Prioroty, Status } from '../../serverData/types';
+import { Prioroty } from '../../serverData/types';
+import { taskSlice } from '../../store/reducers/TaskSlice';
+import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 
 export type TaskPayload = {
   title: string;
@@ -14,31 +15,35 @@ export type TaskPayload = {
 };
 
 export const TodoList = () => {
-  const [tasks, setTasks] = useState<Task[]>(taskList);
+  const {tasks, taskToEdit, taskToDelete} = useAppSelector(state => state.taskReducer)
+  const {addTask,
+    editTask,
+    deleteTask,
+    setTaskToEdit,
+    setTaskToDelete,} = taskSlice.actions
+    const dispatch = useAppDispatch()
+
   const [showAddEditModal, setShowAddEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [taskToEdit, setTaskToEdit] = useState<Task | null>(null);
-  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
+
 
   const handleSaveTask = ({ title, priority }: TaskPayload) => {
     if (taskToEdit) {
-      setTasks((prev) =>
-        prev.map((t) =>
-          t.id === taskToEdit.id
-            ? { ...t, title: title, priority: priority }
-            : t
-        )
-      );
-      setTaskToEdit(null);
+      dispatch(
+        editTask({
+          ...taskToEdit,
+          title,
+          priority,
+        })
+      )
+      dispatch(setTaskToEdit(null))
     } else {
-      const newTask: Task = {
-        id: Date.now().toString(),
-        title: title,
-        priority: priority,
-        status: Status.TODO,
-        progress: 0,
-      };
-      setTasks((prev) => [...prev, newTask]);
+      dispatch(
+        addTask({
+          title,
+          priority,
+        })
+      )
     }
 
     setShowAddEditModal(false);
@@ -46,9 +51,9 @@ export const TodoList = () => {
 
   const handleConfirmDelete = () => {
     if (!taskToDelete) return;
-    setTasks((prev) => prev.filter((t) => t.id !== taskToDelete.id));
+    dispatch(deleteTask(taskToDelete.id))
+    dispatch(setTaskToDelete(null))
     setShowDeleteModal(false);
-    setTaskToDelete(null);
   };
 
   return (
@@ -71,11 +76,11 @@ export const TodoList = () => {
               key={task.id}
               task={task}
               onDelete={() => {
-                setTaskToDelete(task);
+                dispatch(setTaskToDelete(task));
                 setShowDeleteModal(true);
               }}
               onEdit={() => {
-                setTaskToEdit(task);
+                dispatch(setTaskToEdit(task));
                 setShowAddEditModal(true);
               }}
             />
