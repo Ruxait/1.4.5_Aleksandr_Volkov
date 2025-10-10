@@ -3,12 +3,14 @@ import Close from '../../assets/icons/close.svg?react';
 import { Button } from '../../ui/Button/Button';
 import { Input } from '../../ui/Input/Input';
 import { Modal } from '../../ui/Modal/Modal';
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { Priority } from '../../serverData/types';
 import { PRIORITY_LABELS } from '../../serverData/taskList';
 import { TaskPayload } from '../../Modules/TodoList/TodoList';
 import styles from './style.module.scss';
-
+import { useAppDispatch, useAppSelector } from '../../hooks/redux';
+import { modalSlice } from '../../store/reducers/ModalSlice';
+ 
 type AddEditTaskModalProps = {
   onClose: () => void;
   onSave: ({ title, priority }: TaskPayload) => void;
@@ -22,24 +24,23 @@ export const AddEditTaskModal = ({
   initialData,
   isEditMode = false,
 }: AddEditTaskModalProps) => {
-  const [title, setTitle] = useState('');
-  const [priority, setPriority] = useState<Priority>(Priority.MEDIUM);
-
+  const {title, priority} = useAppSelector(state => state.modalReducer)
+  const {setTitle, setPriority, resetModal} = modalSlice.actions
+  const dispatch = useAppDispatch()
+  
   useEffect(() => {
     if (initialData) {
-      setTitle(initialData.title);
-      setPriority(initialData.priority);
+      dispatch(setTitle(initialData.title));
+      dispatch(setPriority(initialData.priority));
     } else {
-      setTitle('');
-      setPriority(Priority.MEDIUM);
+      dispatch(resetModal())
     }
-  }, [initialData]);
+  }, [initialData, dispatch]);
 
   const handleAdd = () => {
     if (!title.trim()) return;
     onSave({ title, priority });
-    setTitle('');
-    setPriority(Priority.MEDIUM);
+    dispatch(resetModal())
   };
 
   return (
@@ -57,7 +58,7 @@ export const AddEditTaskModal = ({
             placeholder="Введите текст.."
             name="title"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => dispatch(setTitle(e.target.value))}
           />
           <div className={styles['modal-priority']}>
             <span>Приортитет</span>
@@ -68,7 +69,7 @@ export const AddEditTaskModal = ({
                   className={classNames(styles[p], {
                     [styles.selected]: priority === p,
                   })}
-                  onClick={() => setPriority(p)}
+                  onClick={() => dispatch(setPriority(p))}
                 >
                   {PRIORITY_LABELS[p]}
                 </li>
