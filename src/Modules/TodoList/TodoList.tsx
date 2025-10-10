@@ -7,7 +7,7 @@ import { TaskCard } from '../../Components/TaskCard/TaskCard';
 import { Priority } from '../../serverData/types';
 import { taskSlice } from '../../store/reducers/TaskSlice';
 import { uiSlice } from '../../store/reducers/UISlice';
-import { useAppDispatch, useAppSelector } from '../../hooks/redux';
+import { useTypedDispatch, useTypedSelector } from '../../hooks/redux';
 
 export type TaskPayload = {
   title: string;
@@ -16,12 +16,12 @@ export type TaskPayload = {
 
 
 export const TodoList = () => {
-  const {tasks, taskToEdit, taskToDelete} = useAppSelector(state => state.taskReducer)
+  const {tasks, taskToEdit, taskToDelete} = useTypedSelector(state => state.taskReducer)
   const {addTask, editTask, deleteTask, setTaskToEdit, setTaskToDelete,} = taskSlice.actions
-  const {showAddEditModal, showDeleteModal} = useAppSelector(state => state.uiReducer)
+  const {showAddEditModal, showDeleteModal} = useTypedSelector(state => state.uiReducer)
   const {setShowAddEditModal, setShowDeleteModal} = uiSlice.actions
   
-  const dispatch = useAppDispatch()
+  const dispatch = useTypedDispatch()
 
   const handleSaveTask = ({ title, priority }: TaskPayload) => {
     if (taskToEdit) {

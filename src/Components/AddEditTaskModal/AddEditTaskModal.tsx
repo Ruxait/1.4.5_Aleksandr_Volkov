@@ -8,7 +8,7 @@ import { Priority } from '../../serverData/types';
 import { PRIORITY_LABELS } from '../../serverData/taskList';
 import { TaskPayload } from '../../Modules/TodoList/TodoList';
 import styles from './style.module.scss';
-import { useAppDispatch, useAppSelector } from '../../hooks/redux';
+import { useTypedDispatch, useTypedSelector } from '../../hooks/redux';
 import { modalSlice } from '../../store/reducers/ModalSlice';
  
 type AddEditTaskModalProps = {
@@ -24,9 +24,9 @@ export const AddEditTaskModal = ({
   initialData,
   isEditMode = false,
 }: AddEditTaskModalProps) => {
-  const {title, priority} = useAppSelector(state => state.modalReducer)
+  const {title, priority} = useTypedSelector(state => state.modalReducer)
   const {setTitle, setPriority, resetModal} = modalSlice.actions
-  const dispatch = useAppDispatch()
+  const dispatch = useTypedDispatch()
   
   useEffect(() => {
     if (initialData) {
